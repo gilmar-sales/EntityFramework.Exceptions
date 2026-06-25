@@ -17,6 +17,8 @@ public class DemoContext : DbContext
     {
         builder.Entity<Product>().HasIndex(u => u.Name).IsUnique();
         builder.Entity<Product>().Property(b => b.Name).IsRequired().HasMaxLength(ProductNameMaxLength);
+        builder.Entity<Product>().HasIndex(u => u.NameSuffix).IsUnique();
+        builder.Entity<Product>().Property(b => b.NameSuffix).HasMaxLength(15);
         builder.Entity<ProductSale>().Property(b => b.Price).HasColumnType("decimal(5,2)").IsRequired();
         builder.Entity<ProductPriceHistory>().Property(b => b.Price).HasColumnType("decimal(5,2)").IsRequired();
         builder.Entity<ProductPriceHistory>().Property(p => p.EffectiveDate).IsRequired();
@@ -30,6 +32,7 @@ public class Product
 {
     public int Id { get; set; }
     public string Name { get; set; }
+    public string NameSuffix { get; set; }
 }
 
 public class ProductSale

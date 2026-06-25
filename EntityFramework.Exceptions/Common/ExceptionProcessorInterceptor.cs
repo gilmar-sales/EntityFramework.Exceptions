@@ -134,7 +134,11 @@ public abstract class ExceptionProcessorInterceptor<TProviderException>(IDbExcep
         }
 
         var matchingIndexes = uniqueIndexDetailsList.Where(index => providerException.Message.Contains(index.Name, StringComparison.OrdinalIgnoreCase)).ToList();
-        var match = matchingIndexes.Count == 1 ? matchingIndexes[0] : matchingIndexes.FirstOrDefault(index => providerException.Message.Contains(index.SchemaQualifiedTableName, StringComparison.OrdinalIgnoreCase));
+
+        var match = matchingIndexes.Count == 1
+            ? matchingIndexes[0]
+            : matchingIndexes.OrderByDescending(index => index.Name.Length).FirstOrDefault(index =>
+                providerException.Message.Contains(index.SchemaQualifiedTableName, StringComparison.OrdinalIgnoreCase));
 
         if (match != null)
         {

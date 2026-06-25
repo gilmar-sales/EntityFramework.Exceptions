@@ -63,6 +63,27 @@ public abstract class DatabaseTests : IDisposable
     }
 
     [Fact]
+    public virtual async Task UniqueColumnViolationThrowsUniqueConstraintExceptionWithSimilarIndexName()
+    {
+        DemoContext.Products.Add(new Product { Name = "GD 2", NameSuffix = "MM"});
+        DemoContext.Products.Add(new Product { Name = "GD 1", NameSuffix = "MM"});
+
+        var uniqueConstraintException = Assert.Throws<UniqueConstraintException>(() => DemoContext.SaveChanges());
+        await Assert.ThrowsAsync<UniqueConstraintException>(() => DemoContext.SaveChangesAsync());
+
+        Assert.IsAssignableFrom<DbException>(uniqueConstraintException.InnerException);
+        Assert.NotEmpty(uniqueConstraintException.Entries);
+
+        if (!isSqlite)
+        {
+            Assert.False(string.IsNullOrEmpty(uniqueConstraintException.ConstraintName));
+            Assert.NotEmpty(uniqueConstraintException.ConstraintProperties);
+            Assert.Contains(nameof(Product.NameSuffix), uniqueConstraintException.ConstraintProperties);
+            Assert.Equal(nameof(DemoContext.Products), uniqueConstraintException.SchemaQualifiedTableName);
+        }
+    }
+
+    [Fact]
     public virtual async Task UniqueColumnViolationSameNamesIndexesInDifferentSchemasSetsCorrectTableName()
     {
         if (SameNameIndexesContext == null)
